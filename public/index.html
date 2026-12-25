@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peduro</title>
+<meta name="description" content="Peduro en ligne : le jeu de dés menteurs, de 2 à 6 joueurs. Créez une salle, partagez le lien, lancez les dés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="/">Peduro</a>
+  <div class="bar-tools" id="bar-tools"></div>
+  <button type="button" class="ghost" id="rules-open">Règles</button>
+</header>
+
+<main id="app"></main>
+
+<dialog id="rules">
+  <form method="dialog" class="rules-head">
+    <h2>Les règles du Peduro</h2>
+    <button class="ghost" id="rules-close">Fermer</button>
+  </form>
+  <div class="rules-body">
+    <h3>But du jeu</h3>
+    <p>Être le dernier joueur à qui il reste des dés. Chacun commence avec 5 dés.</p>
+    <h3>Une manche</h3>
+    <p>Tout le monde lance ses dés en secret. À tour de rôle, chaque joueur annonce combien de dés d'une valeur il y a <em>sur toute la table</em>, par exemple « 4 × 5 » : au moins quatre dés montrent un 5.</p>
+    <h3>Les pacos</h3>
+    <p>Le 1 s'appelle le paco. C'est un joker : il compte pour n'importe quelle valeur annoncée. Si l'annonce porte sur les pacos eux-mêmes, seuls les 1 comptent.</p>
+    <h3>Surenchérir</h3>
+    <ul>
+      <li>Annoncer plus de dés (n'importe quelle valeur), ou le même nombre avec une valeur plus haute.</li>
+      <li>Passer aux pacos : le nombre peut être divisé par deux, arrondi au supérieur (après 7 × 4, on peut dire 4 pacos).</li>
+      <li>Quitter les pacos : il faut le double plus un (après 3 pacos, au moins 7 d'une autre valeur).</li>
+      <li>On n'ouvre jamais une manche avec des pacos, sauf en palifico.</li>
+    </ul>
+    <h3>Dudo (« je doute »)</h3>
+    <p>À votre tour, au lieu de surenchérir, vous pouvez contester l'annonce précédente. Tous les dés sont révélés. S'il y a moins de dés qu'annoncé, l'annonceur perd un dé. Sinon, c'est vous qui en perdez un.</p>
+    <h3>Calza (« c'est exact »)</h3>
+    <p>N'importe quel joueur, même hors de son tour, peut dire Calza sur l'annonce en cours (sauf son auteur). Si le compte est exactement juste, il regagne un dé (5 au maximum). Sinon il en perd un. Calza est interdit en palifico et quand il ne reste que deux joueurs.</p>
+    <h3>Palifico</h3>
+    <p>Quand un joueur tombe à un seul dé pour la première fois, la manche suivante est un palifico, et il l'ouvre :</p>
+    <ul>
+      <li>les pacos ne sont plus des jokers ;</li>
+      <li>on peut ouvrir avec des pacos ;</li>
+      <li>la valeur annoncée ne change plus, on ne peut qu'augmenter le nombre. Seuls les joueurs à un dé peuvent changer de valeur.</li>
+    </ul>
+    <p>Chaque joueur n'a droit qu'à un palifico par partie, et il n'y en a pas quand il ne reste que deux joueurs.</p>
+    <h3>Manche suivante</h3>
+    <p>Le joueur qui vient de perdre ou de gagner un dé ouvre la manche suivante. S'il est éliminé, c'est son voisin qui ouvre.</p>
+  </div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
