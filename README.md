@@ -1,16 +1,18 @@
 # Peduro
 
-Le jeu de dés menteurs en ligne, de 2 à 6 joueurs. Chacun ouvre la même adresse,
-entre son prénom et son nom, et lance ses dés (animés en 3D).
+Le jeu de dés menteurs en ligne, de 2 à 6 joueurs, autour d'une table en 3D.
+Chacun ouvre la même adresse, entre son prénom et son nom, secoue son gobelet
+et lance ses dés.
 
-## Lancer
+C'est un site statique : pas de serveur à héberger, GitHub Pages suffit.
 
-```
-node server.js
-```
+## Mettre en ligne avec GitHub Pages
 
-Puis ouvrir http://localhost:3000. Aucune dépendance à installer (Node 18 ou plus).
-Le port se règle avec la variable `PORT`.
+1. Dans le dépôt : **Settings → Pages**.
+2. « Source » : **Deploy from a branch**, choisir la branche et le dossier **/ (root)**.
+3. Après une minute, le jeu est à l'adresse `https://<compte>.github.io/Peduro/`.
+
+GitHub Pages demande un dépôt public (ou un compte GitHub payant pour un dépôt privé).
 
 ## Jouer
 
@@ -19,19 +21,30 @@ Le port se règle avec la variable `PORT`.
 3. Les règles complètes sont dans le bouton « Règles » : pacos jokers, Dudo,
    Calza (même hors de son tour), palifico.
 
-Recharger la page ne fait pas perdre sa place. Un joueur déconnecté peut être
-exclu par les autres pour ne pas bloquer la table.
+## Comment ça marche
 
-## Mettre en ligne
+Les joueurs sont reliés directement entre eux (WebRTC, bibliothèque PeerJS).
+Le navigateur de l'hôte tient la partie : il tire les dés et n'envoie à chacun
+que les siens jusqu'à la révélation. Conséquences :
 
-N'importe quel hébergeur Node convient. Le fichier `render.yaml` permet un
-déploiement gratuit sur Render : « New » → « Blueprint » → choisir ce dépôt.
-Les parties vivent en mémoire : elles disparaissent si le serveur redémarre.
+- l'hôte doit garder son onglet ouvert (il peut le recharger, la partie reprend) ;
+- les invités peuvent recharger la page sans perdre leur place ;
+- la mise en relation passe par le service public gratuit de PeerJS ; sur
+  certains réseaux très filtrés (entreprise, école) la connexion peut échouer.
+
+## Essayer en local
+
+```
+node dev-server.js
+```
+
+Puis ouvrir http://localhost:3000. `npm test` lance les tests des règles.
 
 ## Code
 
-- `game.js` : les règles, sans réseau.
-- `server.js` : HTTP + Server-Sent Events. Les dés sont tirés sur le serveur et
-  chaque joueur ne reçoit que les siens jusqu'à la révélation.
-- `public/` : l'interface.
-- `npm test` : tests des règles.
+- `js/game.js` : les règles, sans réseau ni affichage.
+- `js/net.js` : hôte et invités en pair-à-pair.
+- `js/scene.js` : la table 3D (three.js).
+- `js/sound.js` : les sons, synthétisés.
+- `js/app.js`, `index.html`, `style.css` : l'interface.
+- `vendor/` : three.js et PeerJS (licence MIT), copiés tels quels.

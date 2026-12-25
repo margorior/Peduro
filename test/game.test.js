@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const G = require('../game');
+const G = require('../js/game');
 
 function table(n) {
   const room = G.createRoom('TEST');

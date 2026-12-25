@@ -1,13 +1,26 @@
+// Règles du jeu (dés menteurs, façon « Dudo »). Aucune dépendance réseau ni
+// d'affichage : ce fichier tourne dans le navigateur de l'hôte (global `Peduro`)
+// et sous Node pour les tests (`node --test`).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Peduro = factory();
+})(typeof self !== 'undefined' ? self : globalThis, function () {
 'use strict';
-// Règles du jeu (dés menteurs, façon « Dudo »). Aucune dépendance réseau ici :
-// tout est testable avec `node --test`.
-const crypto = require('crypto');
+
+/** Entier aléatoire sans biais dans [min, max[. */
+function randomInt(min, max) {
+  const range = max - min;
+  const limit = Math.floor(0x100000000 / range) * range;
+  const buf = new Uint32Array(1);
+  do { globalThis.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+  return min + (buf[0] % range);
+}
 
 const MAX_DICE = 5;
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 6;
 
-const rollDie = () => crypto.randomInt(1, 7);
+const rollDie = () => randomInt(1, 7);
 const fullName = (p) => `${p.prenom} ${p.nom}`.trim();
 const faceName = (f, q) => (f === 1 ? (q > 1 ? 'pacos' : 'paco') : String(f));
 const bidText = (b) => `${b.q} × ${faceName(b.f, b.q)}`;
@@ -16,7 +29,7 @@ function createRoom(code) {
   return {
     code, players: [], hostId: null, phase: 'lobby', turn: null, bid: null,
     bids: [], palifico: false, nextPalifico: false, round: 0, log: [],
-    result: null, winner: null, touched: Date.now(), nextId: 1,
+    result: null, winner: null, nextId: 1,
   };
 }
 
@@ -91,7 +104,7 @@ function countFace(room, f) {
 function addPlayer(room, prenom, nom, token) {
   if (room.phase !== 'lobby') throw new Error('La partie a déjà commencé.');
   if (room.players.length >= MAX_PLAYERS) throw new Error(`La salle est pleine (${MAX_PLAYERS} joueurs).`);
-  const p = { id: room.nextId++, token, prenom, nom, dice: [], count: 0, hadPalifico: false, streams: new Set() };
+  const p = { id: room.nextId++, token, prenom, nom, dice: [], count: 0, hadPalifico: false, online: true };
   room.players.push(p);
   if (room.hostId === null) room.hostId = p.id;
   log(room, `${fullName(p)} rejoint la salle.`);
@@ -104,7 +117,7 @@ function startGame(room, byPlayerId) {
   if (room.players.length < MIN_PLAYERS) throw new Error('Il faut au moins 2 joueurs.');
   for (const p of room.players) { p.count = MAX_DICE; p.hadPalifico = false; }
   room.round = 0; room.winner = null; room.nextPalifico = false; room.log = [];
-  const starter = room.players[crypto.randomInt(0, room.players.length)].id;
+  const starter = room.players[randomInt(0, room.players.length)].id;
   log(room, 'La partie commence.');
   startRound(room, starter);
 }
@@ -239,7 +252,7 @@ function viewFor(room, playerId) {
     minQ: room.phase === 'bidding' ? minQuantities(room, playerId) : null,
     calza: room.phase === 'bidding' && calzaAllowed(room) && room.bid.by !== playerId && (byId(room, playerId)?.count || 0) > 0,
     players: room.players.map((p) => ({
-      id: p.id, prenom: p.prenom, nom: p.nom, count: p.count, connected: p.streams.size > 0,
+      id: p.id, prenom: p.prenom, nom: p.nom, count: p.count, connected: !!p.online,
       dice: reveal ? (hands.get(p.id) || []) : (p.id === playerId && room.phase === 'bidding' ? p.dice : null),
       lastBid: [...room.bids].reverse().find((b) => b.by === p.id) || null,
     })),
@@ -252,7 +265,8 @@ function viewFor(room, playerId) {
   };
 }
 
-module.exports = {
+return {
   MAX_DICE, MIN_PLAYERS, MAX_PLAYERS, createRoom, addPlayer, startGame, startRound, placeBid, dudo, calza,
   nextRound, removePlayer, viewFor, bidError, minQuantities, countFace, totalDice, alive, byId, nextAlive, fullName,
 };
+});

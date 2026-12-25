@@ -2,11 +2,13 @@
   "name": "peduro",
   "version": "1.0.0",
   "private": true,
-  "description": "Peduro en ligne : dés menteurs de 2 à 6 joueurs",
-  "main": "server.js",
+  "description": "Peduro en ligne : dés menteurs en 3D, de 2 à 6 joueurs, sans serveur",
+  "main": "dev-server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node dev-server.js",
     "test": "node --test"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  }
 }
